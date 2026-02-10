@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O'yinchi haqida ma'lumot</title>
+    <link rel="stylesheet" href="./main.css">
+    <style>
+        .player-detail-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+            padding: 20px;
+        }
+
+        .player-card-large {
+            display: flex;
+            flex-direction: row;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            overflow: hidden;
+            max-width: 1000px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .player-image-section {
+            flex: 1;
+            max-width: 450px;
+            background: #000;
+        }
+
+        .player-image-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .player-info-section {
+            flex: 1.2;
+            padding: 40px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .player-info-section h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .meta-data {
+            margin-bottom: 20px;
+            border-left: 4px solid #00ff88;
+            padding-left: 20px;
+        }
+
+        .meta-data p {
+            font-size: 1.1rem;
+            margin: 5px 0;
+            color: #ccc;
+        }
+
+        .meta-data strong {
+            color: #00ff88;
+        }
+
+        .stats-container {
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-row {
+            margin-bottom: 15px;
+        }
+
+        .stat-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-label {
+            display: flex;
+            justify-content: space-between;
+            color: #eee;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .progress-bg {
+            background: #222;
+            height: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00cc6a);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.1, 0.42, 0.41, 1);
+        }
+
+        .player-description {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #ddd;
+            margin-top: 10px;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 12px 35px;
+            background: #00ff88;
+            color: #000 !important;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: 0.3s;
+            width: fit-content;
+        }
+
+        .back-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 255, 136, 0.3);
+            background: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .player-card-large { flex-direction: column; }
+            .player-image-section { max-width: 100%; height: 300px; }
+            .player-info-section { padding: 25px; }
+            .player-info-section h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="player-detail-container">
+        <div class="player-card-large" id="playerProfile">
+            </div>
+    </div>
+
+    <script>
+        function createStatBar(label, value) {
+            if (!value) value = 0;
+            return `
+                <div class="stat-row">
+                    <div class="stat-label"><span>${label}</span> <span>${value}%</span></div>
+                    <div class="progress-bg">
+                        <div class="progress-fill" style="width: ${value}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const player = JSON.parse(localStorage.getItem("player"));
+        const profileContainer = document.getElementById("playerProfile");
+
+        if (player) {
+            let statsHTML = '<div class="stats-container">';
+            
+            if (player.role.includes("Forward") || player.role.includes("Winger")) {
+                statsHTML += createStatBar("Tezlik (SPD)", player.stats?.speed);
+                statsHTML += createStatBar("Zarba (SHO)", player.stats?.shooting);
+                statsHTML += createStatBar("Pas (PAS)", player.stats?.passing);
+                statsHTML += createStatBar("Dribling (DRI)", player.stats?.dribbling);
+            } 
+
+            else if (player.role.includes("Defender") || player.role.includes("back")) {
+                statsHTML += createStatBar("Tezlik (SPD)", player.stats?.speed);
+                statsHTML += createStatBar("Bosh bilan o'yin (HEA)", player.stats?.heading);
+                statsHTML += createStatBar("Himoya (DEF)", player.stats?.defense);
+                statsHTML += createStatBar("Fizika (PHY)", player.stats?.physical);
+            }
+
+            else if (player.role.includes("Goalkeeper")) {
+                statsHTML += createStatBar("Refleks (REF)", player.stats?.reflexes);
+                statsHTML += createStatBar("Sakrash (DIV)", player.stats?.diving);
+                statsHTML += createStatBar("Pozitsiya (POS)", player.stats?.positioning);
+            }
+
+            else {
+                statsHTML += createStatBar("Pas (PAS)", player.stats?.passing);
+                statsHTML += createStatBar("Dribling (DRI)", player.stats?.dribbling);
+                statsHTML += createStatBar("Tezlik (SPD)", player.stats?.speed);
+                statsHTML += createStatBar("Zarba (SHO)", player.stats?.shooting);
+            }
+            statsHTML += '</div>';
+
+            profileContainer.innerHTML = `
+                <div class="player-image-section">
+                    <img src="${player.image}" alt="${player.name}">
+                </div>
+                <div class="player-info-section">
+                    <h1>${player.name}</h1>
+                    <div class="meta-data">
+                        <p><strong>Davlati:</strong> ${player.country}</p>
+                        <p><strong>Pozitsiyasi:</strong> ${player.role}</p>
+                        ${player.market_value ? `<p><strong>Narxi:</strong> ${player.market_value}</p>` : ''}
+                    </div>
+                    
+                    ${statsHTML} <div class="player-description">
+                        "${player.description}"
+                    </div>
+                    <a href="index.html" class="back-link">← Orqaga qaytish</a>
+                </div>
+            `;
+        } else {
+            profileContainer.innerHTML = "<p style='color:white; padding: 20px;'>O'yinchi ma'lumotlari topilmadi.</p>";
+        }
+    </script>
+</body>
+
+</html>
